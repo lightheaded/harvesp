@@ -42,7 +42,7 @@ only to identify compatible equipment.
 
 | Path | Contents |
 | --- | --- |
-| `firmware/harvesp.yaml` | ESPHome firmware for PCB rev A |
+| `firmware/harvesp.yaml` | ESPHome firmware for PCB rev B |
 | `firmware/harvesp-debug.yaml` | ESPHome firmware for the breadboard prototype |
 | `firmware/secrets.yaml.example` | Template for your `secrets.yaml` |
 | `docs/findings.md` | What we know about the panel, and the known issues |
@@ -68,7 +68,7 @@ You need [ESPHome](https://esphome.io/).
 2. Put your own values in `firmware/secrets.yaml`. Git ignores this file.
    To make an API encryption key, run `openssl rand -base64 32`.
 3. Select the file for your hardware:
-   - `firmware/harvesp.yaml` for PCB rev A.
+   - `firmware/harvesp.yaml` for PCB rev B.
    - `firmware/harvesp-debug.yaml` for the breadboard prototype.
 4. Compile and flash the first time over USB:
 

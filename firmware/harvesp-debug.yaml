@@ -1,7 +1,7 @@
 # HarvESP debug firmware - BREADBOARD PROTOTYPE.
 #
 # This file is for the breadboard prototype, not for the PCB.
-# For PCB rev A, use harvesp.yaml. The pins are different.
+# For PCB rev B, use harvesp.yaml. The pins are different.
 #
 # Breadboard pins:
 #   - GPIO21 drives the LED of the PC817 optocoupler through a 330 Ω resistor.
