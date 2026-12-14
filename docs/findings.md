@@ -149,14 +149,25 @@ PCB rev A is not ordered yet. The design has these known issues:
 ## Rev B schematic
 
 The rev B schematic is a copy of rev A with the fixes below. It is not laid
-out and not ordered. The schematic still uses the rev A pin map, and it
-marks each panel net "unverified" in its name: `PANEL_5V_UNVERIFIED` and
-`J3_UNVERIFIED` to `J6_UNVERIFIED`. The measured pinout shows that this pin
-map is wrong (see "Rev A known issues", item 1).
+out and not ordered. It uses the measured pinout (see "Panel connector").
+The panel nets have the names of their functions:
+
+| Header pin | Net | Board connection |
+| --- | --- | --- |
+| 1 | `PANEL_5V` | D1 to U3, the board supply |
+| 2 | `BUS_CLK` | R5/R6 divider to GPIO6 |
+| 3 | `TEMP_SENSE` | R12 (100 kΩ) to the U4 buffer, then R3/R4 to GPIO3 |
+| 4 | `GND` | Board GND |
+| 5 | `BUS_DATA` | R7/R8 divider to GPIO4 |
+| 6 | `BUS_LATCH` | R9/R10 divider to GPIO5 |
+
+H1 and H2 connect all six pins one to one, so the panel and the heater unit
+stay connected through the board. The debug header H4 has GND, the three bus
+lines and the buffered temperature line `TEMP_BUF`.
 
 | Rev A issue | Rev B change |
 | --- | --- |
-| 1. Wrong pinout | Not fixed. Pin 2 must not connect to GND. Change the pin map to the measured pinout before you lay out the board. |
+| 1. Wrong pinout | The pin map is the measured pinout. Pin 2 is the clock and pin 4 is GND. |
 | 2. GPIO21 boot output | Line J4 goes to GPIO6. GPIO21 has no connection. |
 | 3. TXS0104E | Removed with R2 and C2. Each line has a 10 kΩ / 20 kΩ divider (R3 to R10) to its GPIO. The board cannot drive a panel line. |
 | 4. Inrush current | U3 TPS22918 load switch with C4 = 10 nF on CT. |
@@ -176,11 +187,37 @@ Values from the datasheets:
   so VIN is below 5.5 V.
 - KEMET T520D337M006ATE015, page 9: the case height is 2.8 ± 0.3 mm.
 
+The heater unit reads the temperature line too (pin 3). A load on that
+line can change the temperature that the heater control sees. So the board
+reads pin 3 through a buffer, not through a divider:
+
+- MCP6001T-I/OT (U4, LCSC C116490) is a voltage follower. VDD is the
+  switched +5 V rail, after D1 and U3. C6 (100 nF) is on VDD.
+- MCP6001, DS20001733L, page 3: the input bias current is ±1 pA (typical).
+  The supply range is 1.8 V to 6.0 V. The input common-mode range is
+  VSS − 0.3 V to VDD + 0.3 V.
+- MCP6001, page 3: the absolute maximum on an input is VSS − 1.0 V to
+  VDD + 1.0 V, and ±2 mA. R12 (100 kΩ) is in series with the input. If pin 3
+  is higher than VDD, for example while U3 turns on, R12 keeps the input
+  current below 50 µA.
+- MCP6001, page 1: on SOT-23-5, pin 1 is VOUT, pin 2 is VSS, pin 3 is VIN+,
+  pin 4 is VIN− and pin 5 is VDD. VOUT connects to VIN−.
+- MCP6001, page 3: the output swings to VDD − 25 mV.
+- ESP32-C3 datasheet v2.5, page 21: GPIO3 is ADC1_CH3. Page 57: with
+  ATTEN3, the range is 0 to 2500 mV. R3/R4 (10 kΩ / 10 kΩ) halve the buffer
+  output. The highest pin 3 voltage that we measured is 4.38 V, so GPIO3
+  sees about 2.19 V. The buffer output cannot go above the +5 V rail, so
+  GPIO3 stays at or below 2.5 V.
+
 Open points for rev B:
 
-- The divider loads each panel line with 30 kΩ to GND. If a line is 5 V,
+- The divider loads each bus line with 30 kΩ to GND. If a line is 5 V,
   its GPIO sees 3.3 V. Check that this load is acceptable after the bus
   levels are measured with an oscilloscope.
+- The source impedance of pin 3 is not measured. The buffer input has
+  100 kΩ in series and a bias current of about 1 pA, so the load is very
+  small, but nobody has measured the line with the board connected. Measure
+  pin 3 with and without the board before you use the board on a sauna.
 - The polarity of pad 1 on the C1A to C1C footprint is not checked yet.
   Check it on the PCB before you order.
 - The EasyEDA 3D model of the capacitors is an E case (4.1 mm). The real part

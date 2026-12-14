@@ -6,21 +6,23 @@
 # PCB rev B pins:
 #   - GPIO10 drives the LED of the PC817 optocoupler (U1) through 330 Ω.
 #     This is the fallback "clicker".
-#   - GPIO20, GPIO6, GPIO4 and GPIO5 read the four panel signal lines on
-#     pins 3 to 6 of the passthrough connector. Each line goes through a
-#     10 kΩ / 20 kΩ divider (5 V to 3.3 V). The divider only listens:
-#       J3 -> R3/R4  -> GPIO20
-#       J4 -> R5/R6  -> GPIO6
-#       J5 -> R7/R8  -> GPIO4
-#       J6 -> R9/R10 -> GPIO5
-#     These four pins are INPUTS ONLY. Never configure them as outputs and
+#   - GPIO6, GPIO4 and GPIO5 read the three panel bus lines. Each line goes
+#     through a 10 kΩ / 20 kΩ divider (5 V to 3.3 V). The divider only listens:
+#       header pin 2, clock -> R5/R6  -> GPIO6
+#       header pin 5, data  -> R7/R8  -> GPIO4
+#       header pin 6, latch -> R9/R10 -> GPIO5
+#     These three pins are INPUTS ONLY. Never configure them as outputs and
 #     never enable a pull-up or a pull-down on them. The divider already
 #     pulls each pin to GND through 20 kΩ.
-#   - GPIO21 (UART0 TX, boot log) has no connection on rev B.
+#   - GPIO3 (ADC1_CH3) reads header pin 3, the analog temperature line. The
+#     line goes through R12 (100 kΩ) to an MCP6001 voltage follower (U4), so
+#     the board does not load the line. R3/R4 (10 kΩ / 10 kΩ) halve the
+#     buffer output for the ADC.
+#   - GPIO20 and GPIO21 have no connection on rev B.
 #
-# The rev B pin map does not match the measured panel pinout. Pin 2 is the
-# clock, not GND. Read docs/findings.md before you connect the board to a
-# panel.
+# Header pin 1 is +5 V and pin 4 is GND. The high and low levels of the bus
+# lines are not measured with an oscilloscope yet. Read docs/findings.md
+# before you connect the board to a panel.
 #
 # Before you build:
 #   1. Copy secrets.yaml.example to secrets.yaml in this directory.
@@ -32,11 +34,12 @@ substitutions:
   friendly_name: HarvESP
   # Fallback clicker: GPIO10 -> 330 Ω -> PC817 (U1) LED.
   clicker_pin: GPIO10
-  # Panel lines through the 10 kΩ / 20 kΩ dividers. Inputs only.
-  bus1_pin: GPIO20  # J3 via R3/R4
-  bus2_pin: GPIO6   # J4 via R5/R6
-  bus3_pin: GPIO4   # J5 via R7/R8
-  bus4_pin: GPIO5   # J6 via R9/R10
+  # Panel bus lines through the 10 kΩ / 20 kΩ dividers. Inputs only.
+  bus_clock_pin: GPIO6  # header pin 2 via R5/R6
+  bus_data_pin: GPIO4   # header pin 5 via R7/R8
+  bus_latch_pin: GPIO5  # header pin 6 via R9/R10
+  # Analog temperature line (header pin 3) through the U4 buffer and R3/R4.
+  temp_line_pin: GPIO3
   # Time that the clicker holds the panel button.
   click_time: 500ms
 
@@ -94,34 +97,38 @@ button:
     on_press:
       - switch.turn_on: sauna_switch
 
-# The four panel bus lines. INPUT only: no pull-up, no pull-down, no output.
+# The three panel bus lines. INPUT only: no pull-up, no pull-down, no output.
 binary_sensor:
   - platform: gpio
     pin:
-      number: ${bus1_pin}
+      number: ${bus_clock_pin}
       mode: INPUT
-    name: "Bus Line 1 (J3)"
-    id: bus_line_1
+    name: "Bus Clock"
+    id: bus_clock
   - platform: gpio
     pin:
-      number: ${bus2_pin}
+      number: ${bus_data_pin}
       mode: INPUT
-    name: "Bus Line 2 (J4)"
-    id: bus_line_2
+    name: "Bus Data"
+    id: bus_data
   - platform: gpio
     pin:
-      number: ${bus3_pin}
+      number: ${bus_latch_pin}
       mode: INPUT
-    name: "Bus Line 3 (J5)"
-    id: bus_line_3
-  - platform: gpio
-    pin:
-      number: ${bus4_pin}
-      mode: INPUT
-    name: "Bus Line 4 (J6)"
-    id: bus_line_4
+    name: "Bus Latch"
+    id: bus_latch
 
 sensor:
+  # Voltage on header pin 3. R3/R4 halve it, so multiply by 2. The voltage
+  # falls when the room gets warmer. It is not converted to degrees.
+  - platform: adc
+    pin: ${temp_line_pin}
+    attenuation: 12db
+    name: "Temperature Line Voltage"
+    id: temp_line_voltage
+    update_interval: 10s
+    filters:
+      - multiply: 2.0
   - platform: wifi_signal
     name: "WiFi Signal RSSI"
     id: wifi_rssi
