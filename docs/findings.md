@@ -187,6 +187,19 @@ Values from the datasheets:
   so VIN is below 5.5 V.
 - KEMET T520D337M006ATE015, page 9: the case height is 2.8 ± 0.3 mm.
 
+Bus levels at the GPIO pins, calculated from the datasheets:
+
+- PIC16F7X, DS30325B, page 124: on an I/O port, VOH is VDD − 0.7 V minimum
+  at −3.0 mA, and VOL is 0.6 V maximum at 8.5 mA. The PIC VDD measured
+  5.0 V, so VOH is 4.3 V or more.
+- Each line has 82 Ω in the panel and 30 kΩ on the board, so the current is
+  below 0.2 mA. This is less than the test currents above.
+- The 10 kΩ / 20 kΩ divider gives 0.665 of the line voltage. A high line
+  gives 2.86 V to 3.32 V at the GPIO. A low line gives 0.40 V or less.
+- ESP32-C3 datasheet v2.5, page 56: VIH is 0.75 × VDD minimum (2.48 V), and
+  the maximum is VDD + 0.3 V (3.6 V). VIL is 0.25 × VDD maximum (0.83 V).
+  So both levels are in range. The high level has a margin of 0.38 V.
+
 The heater unit reads the temperature line too (pin 3). A load on that
 line can change the temperature that the heater control sees. So the board
 reads pin 3 through a buffer, not through a divider:
@@ -211,9 +224,10 @@ reads pin 3 through a buffer, not through a divider:
 
 Open points for rev B:
 
-- The divider loads each bus line with 30 kΩ to GND. If a line is 5 V,
-  its GPIO sees 3.3 V. Check that this load is acceptable after the bus
-  levels are measured with an oscilloscope.
+- The bus levels are calculated from the datasheets, not measured. The
+  calculation is correct only if the PIC drives the bus lines as outputs.
+  The captures show this, but it is not measured (see "Protocol notes").
+  Measure the levels with an oscilloscope at bring-up.
 - The source impedance of pin 3 is not measured. The buffer input has
   100 kΩ in series and a bias current of about 1 pA, so the load is very
   small, but nobody has measured the line with the board connected. Measure
