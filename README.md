@@ -3,6 +3,11 @@
 HarvESP makes a Harvia sauna control panel smart. It is an ESP32-C3 board
 with ESPHome firmware. You connect it to Home Assistant.
 
+<img src="docs/images/panel.jpg" width="400" alt="The Harvia control panel that HarvESP is developed on: an oval panel with I/O, minus, plus and MENU buttons and a 3-digit red display">
+
+This is the panel that we measured. If your panel looks different, its
+pinout and protocol can also be different.
+
 > **Status: work in progress.** The hardware is not tested on a panel yet.
 > The PCB pin map does not match the measured panel pinout yet. Do not
 > connect the board to a panel. Do not use this design for a sauna that
