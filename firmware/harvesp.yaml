@@ -18,8 +18,9 @@
 #     pulls each pin to GND through 20 kΩ.
 #   - GPIO21 (UART0 TX, boot log) has no connection on rev B.
 #
-# The panel pinout and the line levels are not measured. Read
-# docs/findings.md before you connect the board to a panel.
+# The rev B pin map does not match the measured panel pinout. Pin 2 is the
+# clock, not GND. Read docs/findings.md before you connect the board to a
+# panel.
 #
 # Before you build:
 #   1. Copy secrets.yaml.example to secrets.yaml in this directory.

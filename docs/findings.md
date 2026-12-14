@@ -4,25 +4,64 @@ This file collects what we know about the Harvia control panel and its
 cable. Each statement must come from a measurement or from a public source.
 Write "unverified" next to each value that nobody has measured.
 
-> **TODO:** Some sections below are still empty. Each one stays empty until
+> **TODO:** Some sections below are not complete. Each TODO stays until
 > somebody adds measured data.
 
 ## Panel connector
 
-TODO: connector type, number of pins, function of each pin.
+Source: resistance measurements on one panel, with the cable disconnected.
+Each header pin was measured to all 28 pins of the PIC16F73 in the panel.
 
-Known so far: the passthrough uses a 6-pin connector. Pins 3 to 6 are the
-four panel signal lines. The PCB uses pin 1 as +5 V and pin 2 as GND. This
-is **unverified**.
+The panel has a 6-pin right-angle male header. The cable has a 6-way crimp
+housing. The pitch is about 2.5 mm (12.58 mm from pin 1 to pin 6). It is not
+known if the pitch is 2.5 mm or 2.54 mm.
+
+| Pin | Wire colour | Function | Connects to |
+| --- | --- | --- | --- |
+| 1 | Pink | +5 V supply | 0 Ω to PIC pin 20 (VDD) |
+| 2 | Grey | Clock | 82 Ω to PIC pin 27 (RB6) |
+| 3 | Green | Analog temperature | 990 Ω to PIC pin 2 (RA0/AN0) |
+| 4 | White | GND | 0 Ω to PIC pin 19 (VSS), 3.6 Ω to PIC pin 8 (VSS) |
+| 5 | Blue | Data | 82 Ω to PIC pin 21 (RB0) |
+| 6 | Yellow | Latch | 82 Ω to PIC pin 16 (RC5) |
+
+The functions of pins 2, 5 and 6 come from the logic analyzer captures (see
+"Protocol notes"). No pin has a second connection to the PIC. The wire
+colours are from one cable. Other units can use other colours. To find the
+pins on another unit, measure each pin to the VSS and VDD pins of the PIC.
+
+Pin 3 is an analog voltage that the heater unit drives. It has a voltage
+when the panel is disconnected. It fell from 3.927 V to 3.621 V when the
+room went from 27° to 36°, about 31 mV for each degree. So the sensor is
+probably an NTC in the heater unit (unverified).
 
 ## Signal levels
 
-TODO: idle level, active level, rise and fall times, for each line.
+Source: a multimeter on each pin to GND, on one panel. The heater was off
+(standby) and then on.
+
+| Pin | Function | DC, idle | AC, idle | DC, heater on | AC, heater on |
+| --- | --- | --- | --- | --- | --- |
+| 1 | +5 V supply | 5.0 V | 0 to 2 V, jumps about once a second | 5.0 V | 0.02 V |
+| 2 | Clock | 0.08 V | 0.6 V | 0.12 V | 0.6 V |
+| 3 | Analog temperature | 4.38 V | 0 V | 4.36 V | 0 V |
+| 4 | GND | 0 V | – | 0 V | – |
+| 5 | Data | 0 V | 0 V | 0.2 V | 0.88 V |
+| 6 | Latch | 0 V | 0.2 V | 0.2 V | 0.2 V |
+
+The bus lines are short pulses, so a multimeter shows only an average. These
+values are not the high and low levels of the pulses. All lines are
+single-ended to GND (pin 4). There is no differential pair.
+
+TODO: high level, low level, rise and fall times of the bus lines, measured
+with an oscilloscope.
 
 ## Power budget
 
-TODO: voltage of the panel supply, current that the panel supply can give,
-current of the board at Wi-Fi transmit peaks.
+The panel supply on pin 1 measured 5.0 V, with the heater off and on.
+
+TODO: current that the panel supply can give, current of the board at Wi-Fi
+transmit peaks.
 
 ## Protocol notes
 
@@ -40,8 +79,8 @@ shift-register bus with a latch. It is not UART and not RS-485.
 | Data | 21 (RB0) | One bit per clock pulse | Changes 0.9 to 6 µs (median 1.0 µs) before each clock rising edge. It never changed while the clock was high (80,534 clock pulses). |
 | Latch | 16 (RC5) | One pulse per frame | 230 µs wide, 238 µs after the end of the 8th clock pulse. |
 
-The cable header numbers of these lines are in the pinout, which is not
-written here yet.
+The clock is header pin 2, the data is pin 5 and the latch is pin 6. See
+"Panel connector".
 
 A frame comes every 124 ms (122.7 to 125.3 ms), also when the heater is
 off. To decode a frame, read the data line at each clock pulse. Slot 1 is
@@ -89,8 +128,11 @@ Not known yet:
 
 PCB rev A is not ordered yet. The design has these known issues:
 
-1. **Unverified pinout.** Nobody has measured the 6-pin pinout and the
-   supply voltage. Do not connect rev A to a panel before you measure them.
+1. **Wrong pinout.** The design uses pin 2 as GND and pins 3 to 6 as the
+   four bus lines. The measured pinout is different (see "Panel connector").
+   Pin 2 is the clock, so the board connects the clock to GND. Pin 4 is GND,
+   so line J4 reads GND. Pin 3 is the analog temperature line, not a bus
+   line. Do not connect rev A to a panel.
 2. **GPIO21 boot output.** GPIO21 is UART0 TX. The ESP32-C3 ROM bootloader
    prints on it at boot. GPIO21 connects through the TXS0104E to a panel line
    (J4). This output gets to the panel bus at each boot.
@@ -107,13 +149,14 @@ PCB rev A is not ordered yet. The design has these known issues:
 ## Rev B schematic
 
 The rev B schematic is a copy of rev A with the fixes below. It is not laid
-out and not ordered. The pinout and the supply voltage are still not
-measured. So the schematic marks each panel net "unverified" in its name:
-`PANEL_5V_UNVERIFIED` and `J3_UNVERIFIED` to `J6_UNVERIFIED`.
+out and not ordered. The schematic still uses the rev A pin map, and it
+marks each panel net "unverified" in its name: `PANEL_5V_UNVERIFIED` and
+`J3_UNVERIFIED` to `J6_UNVERIFIED`. The measured pinout shows that this pin
+map is wrong (see "Rev A known issues", item 1).
 
 | Rev A issue | Rev B change |
 | --- | --- |
-| 1. Unverified pinout | Not fixed. Measure before you order. |
+| 1. Wrong pinout | Not fixed. Pin 2 must not connect to GND. Change the pin map to the measured pinout before you lay out the board. |
 | 2. GPIO21 boot output | Line J4 goes to GPIO6. GPIO21 has no connection. |
 | 3. TXS0104E | Removed with R2 and C2. Each line has a 10 kΩ / 20 kΩ divider (R3 to R10) to its GPIO. The board cannot drive a panel line. |
 | 4. Inrush current | U3 TPS22918 load switch with C4 = 10 nF on CT. |
@@ -129,15 +172,15 @@ Values from the datasheets:
   not float, so R11 (100 kΩ) pulls ON to VIN.
 - TPS22918, page 17: a 1 µF ceramic capacitor (C5) is on VIN.
 - TPS22918, page 4: VIN is 5.5 V maximum (recommended). VIN is the panel
-  supply minus the forward voltage of D1. If VIN is higher than 5.5 V, U3 is
-  out of its range. Measure the panel supply first.
+  supply minus the forward voltage of D1. The panel supply measured 5.0 V,
+  so VIN is below 5.5 V.
 - KEMET T520D337M006ATE015, page 9: the case height is 2.8 ± 0.3 mm.
 
 Open points for rev B:
 
 - The divider loads each panel line with 30 kΩ to GND. If a line is 5 V,
-  its GPIO sees 3.3 V. Check that this load is acceptable when the bus is
-  measured.
+  its GPIO sees 3.3 V. Check that this load is acceptable after the bus
+  levels are measured with an oscilloscope.
 - The polarity of pad 1 on the C1A to C1C footprint is not checked yet.
   Check it on the PCB before you order.
 - The EasyEDA 3D model of the capacitors is an E case (4.1 mm). The real part

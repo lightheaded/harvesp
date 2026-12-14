@@ -16,7 +16,7 @@ history of the design.
 | Revision | State | Folder |
 | --- | --- | --- |
 | rev A | Not orderable: 17 connections are not routed, and the known issues are open | [rev-a/](rev-a/) |
-| rev B | Schematic only. Not laid out. The pinout is not measured | Not exported yet |
+| rev B | Schematic only. Not laid out. The pin map does not match the measured pinout | Not exported yet |
 
 Read the known issues and the rev B changes in
 [docs/findings.md](../../docs/findings.md#rev-a-known-issues).
