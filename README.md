@@ -9,9 +9,8 @@ This is the panel that we measured. If your panel looks different, its
 pinout and protocol can also be different.
 
 > **Status: work in progress.** The hardware is not tested on a panel yet.
-> The rev B schematic uses the measured panel pinout, but the board is not
-> laid out or built, and the bus levels are not measured with an
-> oscilloscope. Do not connect the board to a panel. Do not use this design for a sauna that
+> The rev B board uses the measured panel pinout. It is laid out, but not
+> built, and the bus levels are not measured with an oscilloscope. Do not connect the board to a panel. Do not use this design for a sauna that
 > people use until a later release says that it is safe.
 
 ## What it is

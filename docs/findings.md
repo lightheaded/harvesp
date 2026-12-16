@@ -26,7 +26,13 @@ known if the pitch is 2.5 mm or 2.54 mm.
 | 6 | Yellow | Latch | 82 Ω to PIC pin 16 (RC5) |
 
 The functions of pins 2, 5 and 6 come from the logic analyzer captures (see
-"Protocol notes"). No pin has a second connection to the PIC. The wire
+"Protocol notes"). No pin has a second connection to the PIC.
+
+The pin numbers above count from the component side of the panel board:
+pin 1 is on the left when the PIC is at the top right and the header is at
+the bottom. On the display side, the header has one square solder pad. It
+is at pin 6 of this numbering, not at pin 1. Source: photos of both sides
+of one panel. The wire
 colours are from one cable. Other units can use other colours. To find the
 pins on another unit, measure each pin to the VSS and VDD pins of the PIC.
 
@@ -148,8 +154,9 @@ PCB rev A is not ordered yet. The design has these known issues:
 
 ## Rev B schematic
 
-The rev B schematic is a copy of rev A with the fixes below. It is not laid
-out and not ordered. It uses the measured pinout (see "Panel connector").
+The rev B schematic is a copy of rev A with the fixes below. The layout is
+in [hardware/pcb/rev-b/](../hardware/pcb/rev-b/). It is not ordered and not
+tested. It uses the measured pinout (see "Panel connector").
 The panel nets have the names of their functions:
 
 | Header pin | Net | Board connection |
@@ -204,8 +211,11 @@ The heater unit reads the temperature line too (pin 3). A load on that
 line can change the temperature that the heater control sees. So the board
 reads pin 3 through a buffer, not through a divider:
 
-- MCP6001T-I/OT (U4, LCSC C116490) is a voltage follower. VDD is the
-  switched +5 V rail, after D1 and U3. C6 (100 nF) is on VDD.
+- MCP6001T-I/OT (U4, LCSC C116490) is a voltage follower. VDD is
+  `PANEL_5V`, before D1 and U3. C6 (100 nF) is on VDD. The first rev B
+  schematic used the switched +5 V rail. That rail is about 0.4 V lower
+  because of D1, so the follower clipped near the measured pin 3 voltage
+  (see "Temperature range of the buffer").
 - MCP6001, DS20001733L, page 3: the input bias current is ±1 pA (typical).
   The supply range is 1.8 V to 6.0 V. The input common-mode range is
   VSS − 0.3 V to VDD + 0.3 V.
@@ -219,8 +229,20 @@ reads pin 3 through a buffer, not through a divider:
 - ESP32-C3 datasheet v2.5, page 21: GPIO3 is ADC1_CH3. Page 57: with
   ATTEN3, the range is 0 to 2500 mV. R3/R4 (10 kΩ / 10 kΩ) halve the buffer
   output. The highest pin 3 voltage that we measured is 4.38 V, so GPIO3
-  sees about 2.19 V. The buffer output cannot go above the +5 V rail, so
-  GPIO3 stays at or below 2.5 V.
+  sees about 2.19 V. The buffer output cannot go above `PANEL_5V`
+  (5.0 V measured), so GPIO3 stays at or below about 2.49 V.
+
+Temperature range of the buffer, calculated from the datasheets:
+
+- MCP6001, page 3: the output swings to VDD − 25 mV.
+- SS14 (MDD SS12–SS1200, page 2, read from the curve): the forward voltage
+  is about 0.40 V at the board current. On the switched rail, U4 VDD is
+  about 4.6 V, and the output stops at about 4.57 V.
+- Pin 3 fell about 31 mV for each degree (see "Panel connector"). It
+  measured 3.927 V at 27°. So on the switched rail the reading clips near
+  6° (calculated, unverified). On `PANEL_5V` the clip is near −7°.
+- The pin 3 curve is probably not linear (NTC, unverified). Use these
+  values only as an estimate.
 
 Open points for rev B:
 
@@ -232,7 +254,12 @@ Open points for rev B:
   100 kΩ in series and a bias current of about 1 pA, so the load is very
   small, but nobody has measured the line with the board connected. Measure
   pin 3 with and without the board before you use the board on a sauna.
-- The polarity of pad 1 on the C1A to C1C footprint is not checked yet.
-  Check it on the PCB before you order.
+- The panel supply current is not measured. D1 and U3 leave about 0.5 V
+  of headroom at the regulator of the module at a Wi-Fi transmit peak
+  (calculated). At bring-up, measure the sag of pin 1 under load.
+- U3 makes `+5V` rise in about 25 ms (CT = 10 nF). The reset delay of the
+  module is much shorter, so the ESP32-C3 can start before its supply is
+  stable (unverified). At bring-up, switch the panel power off and on
+  50 times and check that the board starts each time.
 - The EasyEDA 3D model of the capacitors is an E case (4.1 mm). The real part
   is a D case (2.8 mm). Use the real height for the enclosure.
