@@ -2,14 +2,16 @@
 
 Exported from EasyEDA Pro 4.1.128.
 
-**State: laid out, not ordered, not tested.** The layout passes the design
-rule check. An independent check of the Gerber files found no short and no
-open connection. Do the checks in "Before you order" first.
+**State: laid out, not ordered, not tested.** The design rule check has no
+clearance or connection error. One "Netlist Error" stays (see below). An
+independent check of the Gerber files found no short and no open
+connection. Do the checks in "Before you order" first.
 
 ![Rev B in EasyEDA, top and bottom layers together](harvesp-rev-b-pcb.png)
 
-*EasyEDA view with all layers. The H1 labels are on the bottom layer and
-the H4 labels are on the top layer, so they overlap in this view.*
+*EasyEDA view of all layers from the top. The bottom-layer text shows
+mirrored. The H1 labels (bottom) and the H4 labels (top) overlap in this
+view.*
 
 | File | Contents |
 | --- | --- |
@@ -49,10 +51,14 @@ What is where:
 
 - The pad nets of the PCB are equal to the schematic netlist (88 pins).
 - Design rule check: 0 clearance errors, 0 connection errors, 0 ratlines.
-  One "Netlist Error" stays. It is an attribute difference between the
-  schematic and the PCB (for example the symbol links). The pad nets and
-  the LCSC numbers are equal. **Design → Import Changes → Apply** in
-  EasyEDA clears it.
+- One "Netlist Error" stays. C3, C6 and R1 changed to JLC basic parts in
+  the schematic after the routing. The PCB parts kept the old device and
+  footprint links. The pad nets, positions and LCSC numbers in the BOM are
+  correct, but the "Device" column of the pick-and-place file shows the old
+  part names. **Design → Import Changes** can probably fix the links, but it
+  can also replace the three parts. This is not tested. After Apply, run the
+  design rule check, check that C3, C6 and R1 keep their positions and
+  tracks, and export the files again.
 - An independent check rendered the Gerber and drill files and traced the
   copper. Each net connects as the netlist says, with no short and no open.
   The minimum track is 0.229 mm, the minimum gap 0.200 mm, the minimum
@@ -79,7 +85,9 @@ not at pin 1. See [docs/findings.md](../../../docs/findings.md#panel-connector).
 
 ## Before you order
 
-1. Check that the fit above suits the enclosure.
+1. Check that the fit above suits the enclosure. The outline is the rev A
+   outline, and the enclosure is not designed yet. Nobody checked that the
+   USB plug of the module clears H3, H4 and the cable.
 2. In the JLC order, exclude the through-hole parts H1 to H4, P1 and P2 from
    assembly, and solder them by hand. H2 goes on the bottom side.
 3. In the JLC placement preview, check pin 1 of each part below. The

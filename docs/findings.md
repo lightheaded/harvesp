@@ -212,10 +212,9 @@ line can change the temperature that the heater control sees. So the board
 reads pin 3 through a buffer, not through a divider:
 
 - MCP6001T-I/OT (U4, LCSC C116490) is a voltage follower. VDD is
-  `PANEL_5V`, before D1 and U3. C6 (100 nF) is on VDD. The first rev B
-  schematic used the switched +5 V rail. That rail is about 0.4 V lower
-  because of D1, so the follower clipped near the measured pin 3 voltage
-  (see "Temperature range of the buffer").
+  `PANEL_5V`, before D1 and U3. C6 (100 nF) is on VDD. The switched +5 V
+  rail is about 0.4 V lower because of D1, so the output range is larger
+  on `PANEL_5V` (see "Temperature range of the buffer").
 - MCP6001, DS20001733L, page 3: the input bias current is ±1 pA (typical).
   The supply range is 1.8 V to 6.0 V. The input common-mode range is
   VSS − 0.3 V to VDD + 0.3 V.

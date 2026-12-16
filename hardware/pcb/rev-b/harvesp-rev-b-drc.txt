@@ -5,7 +5,8 @@ Connection errors:  0
 Ratlines (unrouted): 0
 Netlist Error:      1
 
-The Netlist Error compares the schematic with the PCB. The pad nets
-(88 pins) and the LCSC numbers are equal. The difference is in part
-attributes (symbol links, library footprint copies of C3, C6 and R1).
-Design -> Import Changes -> Apply in EasyEDA clears it.
+The Netlist Error compares the schematic with the PCB. C3, C6 and R1
+changed to JLC basic parts in the schematic after the routing. The PCB
+parts kept the old device and footprint links. The pad nets (88 pins) are
+equal. Design -> Import Changes can probably fix the links. This is not
+tested, and it can replace the three parts.
