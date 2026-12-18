@@ -1,0 +1,11 @@
+PCB design rule check, HarvESP rev B, EasyEDA Pro 4.1.128
+
+Clearance errors:   0
+Connection errors:  0
+Ratlines (unrouted): 0
+Netlist errors:     0
+
+The check list is empty. A test move of C6 onto R1 gave a clearance
+error, so the check runs. Design -> Import Changes updated the device and
+footprint links of C3, C6 and R1. Their positions and rotations did not
+change.
