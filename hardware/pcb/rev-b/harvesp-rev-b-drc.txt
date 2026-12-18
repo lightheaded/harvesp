@@ -3,10 +3,9 @@ PCB design rule check, HarvESP rev B, EasyEDA Pro 4.1.128
 Clearance errors:   0
 Connection errors:  0
 Ratlines (unrouted): 0
-Netlist Error:      1
+Netlist errors:     0
 
-The Netlist Error compares the schematic with the PCB. C3, C6 and R1
-changed to JLC basic parts in the schematic after the routing. The PCB
-parts kept the old device and footprint links. The pad nets (88 pins) are
-equal. Design -> Import Changes can probably fix the links. This is not
-tested, and it can replace the three parts.
+The check list is empty. A test move of C6 onto R1 gave a clearance
+error, so the check runs. Design -> Import Changes updated the device and
+footprint links of C3, C6 and R1. Their positions and rotations did not
+change.

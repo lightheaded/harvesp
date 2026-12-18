@@ -3,8 +3,7 @@
 Exported from EasyEDA Pro 4.1.128.
 
 **State: laid out, not ordered, not tested.** The design rule check has no
-clearance or connection error. One "Netlist Error" stays (see below). An
-independent check of the Gerber files found no short and no open
+error. An independent check of the Gerber files found no short and no open
 connection. Do the checks in "Before you order" first.
 
 ![Rev B in EasyEDA, top and bottom layers together](harvesp-rev-b-pcb.png)
@@ -32,8 +31,10 @@ LCSC part number to find each datasheet.
 - 2 layers, 1.6 mm, 17.75 × 38.52 mm. The outline is the rev A outline.
 - All SMD parts are on the top side. H2 is a through-hole part on the
   bottom side.
-- The ESP32-C3 SuperMini plugs into the sockets P1 and P2. The SMD parts
-  under the module are 2.8 mm high or less (C1A to C1C, D case).
+- The ESP32-C3 SuperMini plugs into the sockets P1 and P2. These are
+  low-profile sockets, 5.0 mm high (LCSC C27985233, HC-PM254-5.0H-1x8PZ).
+  The SMD parts under the module are 2.8 mm high or less (C1A to C1C,
+  D case).
 - Tracks: 0.25 mm for signals. `PANEL_5V`, `VIN_SW`, `+5V` and `GND` are
   0.4 mm or wider. There is no copper pour. GND is routed as tracks.
 - Vias: 0.3 mm drill. Headers: 1.1 mm holes. H3: 1.2 mm holes.
@@ -47,18 +48,35 @@ What is where:
 - Under the module: C1A to C1C, and the dividers R3 to R10.
 - At H2: the buffer U4 with C6 and R12, and R1.
 
+## Heights for the enclosure
+
+Heights are above the top face of the board, except where the table says
+otherwise.
+
+| Part | Height | Source |
+| --- | --- | --- |
+| Board | 1.6 mm thick | Order setting |
+| Sockets P1 and P2 | 5.0 mm | [Socket drawing](https://datasheet.lcsc.com/datasheet/pdf/a6a18e66785cda9296bc3e7dab433e33.pdf) |
+| Module bottom face, with the plastic spacer of its pins on the socket | about 7.5 mm | Spacer 2.5 mm, unverified |
+| Module top, USB-C included | about 12 mm | Module height 4.5 mm, unverified |
+| C1A to C1C, under the module | 2.8 ± 0.3 mm | KEMET T520 datasheet, page 9 |
+| H3 and H4, vertical pin headers | about 8.5 mm | Typical value, unverified |
+| H1, H2 | Right-angle headers | |
+
+The 3D model in EasyEDA still shows 8.5 mm sockets and an E-case
+capacitor (4.1 mm). Use the values in the table.
+
+The sockets take the square 0.64 mm pins of the module, by the drawing of
+the contact (0.64 × 0.4 mm). The drawing does not say it directly. Do a
+test fit before you solder the sockets.
+
 ## Checks that passed
 
 - The pad nets of the PCB are equal to the schematic netlist (88 pins).
-- Design rule check: 0 clearance errors, 0 connection errors, 0 ratlines.
-- One "Netlist Error" stays. C3, C6 and R1 changed to JLC basic parts in
-  the schematic after the routing. The PCB parts kept the old device and
-  footprint links. The pad nets, positions and LCSC numbers in the BOM are
-  correct, but the "Device" column of the pick-and-place file shows the old
-  part names. **Design → Import Changes** can probably fix the links, but it
-  can also replace the three parts. This is not tested. After Apply, run the
-  design rule check, check that C3, C6 and R1 keep their positions and
-  tracks, and export the files again.
+- Design rule check: 0 errors of any type, 0 ratlines.
+- Design → Import Changes updated the links of C3, C6 and R1 after they
+  changed to JLC basic parts. Their positions did not change. One pad of
+  C6 moved by 0.001 mm with the new footprint.
 - An independent check rendered the Gerber and drill files and traced the
   copper. Each net connects as the netlist says, with no short and no open.
   The minimum track is 0.229 mm, the minimum gap 0.200 mm, the minimum
@@ -85,9 +103,10 @@ not at pin 1. See [docs/findings.md](../../../docs/findings.md#panel-connector).
 
 ## Before you order
 
-1. Check that the fit above suits the enclosure. The outline is the rev A
-   outline, and the enclosure is not designed yet. Nobody checked that the
-   USB plug of the module clears H3, H4 and the cable.
+1. Check that the fit above suits the new enclosure. The enclosure is not
+   designed yet. It gets designed around this board, with the heights in
+   "Heights for the enclosure". Nobody checked that the USB plug of the
+   module clears H3, H4 and the cable.
 2. In the JLC order, exclude the through-hole parts H1 to H4, P1 and P2 from
    assembly, and solder them by hand. H2 goes on the bottom side.
 3. In the JLC placement preview, check pin 1 of each part below. The
